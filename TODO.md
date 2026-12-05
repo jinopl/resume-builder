@@ -1,0 +1,88 @@
+# To do
+
+## Phase 3a: Job description keyword matching (target `v1.3.0`)
+
+English only for now (no multi-language / Unicode work).
+
+**Why:** many ATS keyword searches are close to an exact match ("JS" often won't match "JavaScript"). So the matcher should reward the posting's exact wording and nudge the user towards it.
+
+Plan:
+1. **Job match section**: the user pastes a job description. Save it in the JSON `meta` (e.g. `meta.jobDescription`) so it round-trips.
+2. **Keyword extraction in the browser** (no backend):
+   - known skills, tools and certifications from a built-in list (SQL, Kubernetes, AWS, Scrum, PMP, Excel…)
+   - multi-word phrases ("project management", "stakeholder communication")
+   - weight terms higher when they appear in a requirements section or several times
+3. **Match score**: % of important keywords found *exactly* in the resume, with three lists:
+   - **Found** (green)
+   - **Close match: use this wording** (amber, not counted as found; e.g. "JS" vs "JavaScript", "managed projects" vs "project management")
+   - **Missing** (red)
+4. **Suggestions**: where each missing keyword fits best (Skills, Summary or a bullet), plus nudges to write both forms of an acronym, e.g. "Search Engine Optimization (SEO)".
+5. The existing **Resume score** stays separate and unchanged.
+
+Open questions (decide before building):
+- Built-in keyword list: general tech/business (software, data, cloud, PM, finance, marketing, sales, HR), or one focused field?
+- Placement: inside the **Check** tab under the Resume score, or its own **Match** tab?
+
+## Photo option (planned for later)
+
+Prototype built and tested locally, then parked. Its code is saved in a git stash: `photo feature WIP (from feature/photo)`. Restore it on a new branch with `git checkout -b feature/photo dev && git stash pop`.
+
+What the prototype did:
+- Photo stored in the JSON as a Base64 data URL in `basics.image` (standard JSON Resume field). It's cropped to a square and resized to 400×400 JPEG in the browser (~30–60 KB), and never uploaded. Linked (web URL) photos are kept in the file but not loaded.
+- Settings in `meta.photo`: `show` (on/off), `shape` (circle / rounded / square), `size` (small / medium / large).
+- Editor: Add photo → crop (zoom + drag) → Use photo; Replace / Remove; note about where photos are expected (EU, Middle East, Asia) vs not (US, UK, Canada, Australia). Check tab shows a tip when it's on.
+- PDF: photo right of the header (Classic, Modern, Compact); left with a matching spacer so the text stays centred (Executive). The cover letter shows it too. Extracted text is identical with or without the photo.
+
+Open issues to decide:
+- **Large** size pushes the Classic example onto 2 pages (all other combinations fit). Options: accept it, or make the Classic header more compact when a photo is shown.
+- Option A (a dedicated "Profile" template designed around the photo) vs Option B (photo setting on every template, what the prototype does), or both.
+
+## Anonymous visit counting (planned)
+
+**Why:** to know how many people use the site, where they come from, and how many actually download a PDF, without breaking the "free, private, nothing leaves your browser" promise.
+
+Choice: **GoatCounter** (free for non-commercial use, open source, no cookies, no personal data, no consent banner). Not Google Analytics: cookies, cross-site tracking and a consent banner. Alternatives if needed: Cloudflare Web Analytics (free, no custom events), Plausible (~$9/month), Umami (self-hosted).
+
+Plan:
+1. **User:** create a free GoatCounter account and pick a site code (e.g. `resume-builder`).
+2. **Script on the live build only:** not on local (`VITE_APP_VERSION=local`) or the `/dev/` preview (`VITE_CHANNEL=dev`), so testing doesn't count. Respect "Do Not Track".
+3. **Optional events** (action name only, never resume content): PDF downloaded (resume / cover letter), JSON saved, template chosen.
+4. **Privacy wording:** update the app's privacy text to stay true, e.g. "We count anonymous visits (no cookies, no personal data). Your resume never leaves your browser."
+5. **Test:** nothing is sent from localhost or `/dev/`; after release, live visits show up in the dashboard.
+
+Open questions:
+- Dashboard private or public?
+- Which events to track (none, downloads only, or all three)?
+- No visible visitor counter on the page for now: a small number on a new tool lowers trust.
+
+## Google Drive save (planned, target `v1.5.0`)
+
+**Why:** let users keep their resume in their own Google Drive (backup, open on another device) and save PDFs there, still with no backend. The browser talks straight to the user's Drive; nothing goes to us.
+
+Approach:
+- **"Connect Google Drive"**, not a Google sign-in or account. Google Identity Services token flow + plain `fetch` to the Drive v3 API. Load Google's script only when the user clicks Connect.
+- **Scope `drive.file` only**: the app sees only files it created, never the rest of the Drive. Google treats it as non-sensitive (no security review).
+- Create a visible **"Resume Builder"** folder holding `resume.json` (JSON Resume, same as Save file) and `<Name> - Resume.pdf` / `<Name> - Cover letter.pdf`. Saving again updates the same file (Drive keeps version history).
+- The dev preview uses a separate folder, **"Resume Builder (dev)"**, because live and dev share the `jinopl.github.io` origin.
+- Show the connected email via a Drive `about` call (no extra scope).
+
+Plan:
+1. `src/lib/drive.ts`: connect, find or create the folder, upload, update, list, download.
+2. Buttons: **Save to Drive**, **Open from Drive**, **Save PDF to Drive** (next to Download PDF). PDF export returns a blob as well as downloading.
+3. Drive status next to the save status.
+4. Conflict prompt: "Drive has a newer version: use it or keep this one?" Never overwrite silently.
+5. Privacy wording: "Saved on this device, plus your Google Drive if you connect it."
+6. `privacy.html` page (needed for the OAuth consent screen).
+
+**User setup** (Claude can't create accounts or projects):
+- Google Cloud project → enable the Drive API → OAuth consent screen (app name, home page `https://jinopl.github.io/resume-builder/`, privacy policy URL).
+- **Web** OAuth client ID with authorized origins `https://jinopl.github.io` and `http://localhost:5173`. The client ID is public and safe to put in the code.
+- Publish the consent screen to **In production**. In Testing mode, only listed test users can connect and access expires after 7 days.
+- No custom domain is needed: `jinopl.github.io` works. Domain verification may only be needed for brand verification (showing the app name and logo). If asked, verify `jinopl.github.io` in Search Console with a file in the user-site repo. **Don't** add a custom domain to the user site.
+
+Open questions:
+- Explicit saves only (recommended for v1), or automatic Drive saves while the access is valid? Browser-only access lasts about 1 hour with no silent refresh, so automatic saves need a reconnect prompt.
+
+## Later ideas
+
+- Phase 3b: Unicode / multi-language support (embedded fonts). Not needed for now.
