@@ -80,6 +80,38 @@ Plan:
 - Publish the consent screen to **In production**. In Testing mode, only listed test users can connect and access expires after 7 days.
 - No custom domain is needed: `jinopl.github.io` works. Domain verification may only be needed for brand verification (showing the app name and logo). If asked, verify `jinopl.github.io` in Search Console with a file in the user-site repo. **Don't** add a custom domain to the user site.
 
+Scenarios to handle (**v1** = in the first release):
+- Everyday use
+  1. **v1** First connect: create the "Resume Builder" folder and save `resume.json`.
+  2. **v1** Save again: update the same file, not a duplicate (Drive keeps versions).
+  3. **v1** New device: connect, then Open from Drive loads the resume.
+  4. **v1** Save PDF to the folder, replacing the previous one. *Later:* dated names to keep each version.
+  5. **v1** Disconnect: the local copy stays and Drive files aren't touched.
+- Copies out of step
+  6. **v1** Edited on two devices: if Drive changed since this browser last loaded it, ask "use Drive's version or keep this one?" Never overwrite silently.
+  7. **v1** Opening from Drive over unsaved local work: warn first.
+  8. **v1** Example resume loaded: don't let the sample be saved over the user's real file.
+  9. *Later:* several resumes (one per job, or a family sharing an account). v1 keeps one `resume.json`.
+- Access and errors
+  10. **v1** Access expired (~1 hour): the next save asks to reconnect without losing changes.
+  11. **v1** Popup blocked: explain how to allow it.
+  12. **v1** User says no on Google's permission screen: the app keeps working as before.
+  13. **v1** Offline or network error: a clear message, and the local copy is kept.
+  14. Drive full: show Google's storage error in plain words.
+  15. Access removed in the Google account settings: ask to connect again.
+- Files changed outside the app
+  16. **v1** Folder or file deleted or binned: recreate it on the next save.
+  17. **v1** File renamed or moved: still works, because we store the Drive file ID, not the name.
+  18. File edited by hand or replaced: check it on open and show an error, not broken data.
+  19. The user's own folder with the same name: the app can't see it (`drive.file`), so it makes its own. Mention this in the help text.
+- Accounts and privacy
+  20. **v1** Several Google accounts: show which one is connected ("Saving to …").
+  21. Shared computer: nothing granting Drive access is left after disconnecting.
+  22. **v1** Live vs dev: separate folders.
+  23. **v1** Privacy wording stays true.
+- Version changes
+  24. Old `resume.json` on Drive after a future JSON format change: migrate it the same way as local files.
+
 Open questions:
 - Explicit saves only (recommended for v1), or automatic Drive saves while the access is valid? Browser-only access lasts about 1 hour with no silent refresh, so automatic saves need a reconnect prompt.
 
