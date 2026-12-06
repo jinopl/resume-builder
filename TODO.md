@@ -55,7 +55,7 @@ Open questions:
 - Which events to track (none, downloads only, or all three)?
 - No visible visitor counter on the page for now: a small number on a new tool lowers trust.
 
-## Google Drive save (planned, target `v1.5.0`)
+## Google Drive save (built on `dev`, target `v1.5.0`)
 
 **Why:** let users keep their resume in their own Google Drive (backup, open on another device) and save PDFs there, still with no backend. The browser talks straight to the user's Drive; nothing goes to us.
 
@@ -63,7 +63,7 @@ Approach:
 - **"Connect Google Drive"**, not a Google sign-in or account. Google Identity Services token flow + plain `fetch` to the Drive v3 API. Load Google's script only when the user clicks Connect.
 - **Scope `drive.file` only**: the app sees only files it created, never the rest of the Drive. Google treats it as non-sensitive (no security review).
 - Create a visible **"Resume Builder"** folder holding `resume.json` (JSON Resume, same as Save file) and `<Name> - Resume.pdf` / `<Name> - Cover letter.pdf`. Saving again updates the same file (Drive keeps version history).
-- The dev preview uses a separate folder, **"Resume Builder (dev)"**, because live and dev share the `jinopl.github.io` origin.
+- The dev preview uses a separate folder, **"Resume Builder (dev)"**, because live and dev share one origin (`resume.opsjp.in`).
 - Show the connected email via a Drive `about` call (no extra scope).
 
 Plan:
@@ -74,11 +74,22 @@ Plan:
 5. Privacy wording: "Saved on this device, plus your Google Drive if you connect it."
 6. `privacy.html` page (needed for the OAuth consent screen).
 
-**User setup** (Claude can't create accounts or projects):
-- Google Cloud project → enable the Drive API → OAuth consent screen (app name, home page `https://jinopl.github.io/resume-builder/`, privacy policy URL).
-- **Web** OAuth client ID with authorized origins `https://jinopl.github.io` and `http://localhost:5173`. The client ID is public and safe to put in the code.
-- Publish the consent screen to **In production**. In Testing mode, only listed test users can connect and access expires after 7 days.
-- No custom domain is needed: `jinopl.github.io` works. Domain verification may only be needed for brand verification (showing the app name and logo). If asked, verify `jinopl.github.io` in Search Console with a file in the user-site repo. **Don't** add a custom domain to the user site.
+**Domain and hosting (decided 2026-12-06):** move the app to **`https://resume.opsjp.in`**, still hosted on **GitHub Pages**, with DNS on **Cloudflare**.
+- **Why:** Google needs the consent screen's home page and privacy policy on an authorized domain you own and have verified. A `github.io` address is likely refused ("Domain not found" in a 2026 forum report), which would block publishing to production.
+- **Why GitHub Pages over Cloudflare Pages:** the tag-based release and rollback flow already works. Cloudflare's automatic deploys work per branch, not per tag, so switching would mean rewriting the deploy workflow. Revisit later if we want header rules or branch preview addresses.
+- **User setup:**
+  1. Cloudflare DNS: `CNAME` `resume` → `jinopl.github.io`, **DNS only (grey cloud)**, not proxied. The proxy breaks GitHub's certificate and can cause redirect loops.
+  2. GitHub `resume-builder` repo → Settings → Pages → Custom domain `resume.opsjp.in`, then **Enforce HTTPS** once the certificate is ready. No `CNAME` file or workflow change is needed (the site deploys through Actions; `base: './'` works anywhere). Optional: verify `opsjp.in` in the GitHub account's Pages settings.
+  3. The `jinopl.github.io` **user site keeps no custom domain**, as before.
+  4. Google Search Console: verify `opsjp.in` as a **Domain** property (a `TXT` record in Cloudflare).
+- **After the switch:** GitHub redirects `jinopl.github.io/resume-builder/` (and `/dev/`) to `resume.opsjp.in` (and `/dev/`). Old links keep working, but **saved data does not move**, because the browser keeps it per address.
+  - **Done 2026-12-06:** the domain was switched before any moving banner, so the banner step was skipped. The welcome banner now says: "Used Resume Builder at its old address (jinopl.github.io)? … use Open saved file". Remove that line after a few months.
+  - Update CLAUDE.md (URLs, post-push checks) and the README.
+
+**Google Cloud setup** (user; Claude can't create accounts or projects):
+- Google Cloud project → enable the Drive API → OAuth consent screen / branding: authorized domain `opsjp.in`, home page `https://resume.opsjp.in/`, privacy policy `https://resume.opsjp.in/privacy.html`.
+- **Web** OAuth client ID with authorized origins `https://resume.opsjp.in` and `http://localhost:5173`. The client ID is public and safe to put in the code.
+- Build and test in **Testing** mode (listed test users only, access expires after 7 days), then publish to **In production**.
 
 Scenarios to handle (**v1** = in the first release):
 - Everyday use

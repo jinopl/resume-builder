@@ -29,6 +29,10 @@ export function ExampleBanner({ onOpenFile }: { onOpenFile: () => void }) {
           Look around, try a template in Design, then start your own. Whatever you type stays in this browser. No
           account, nothing uploaded.
         </p>
+        <p className="welcome__moved">
+          Used Resume Builder at its old address (jinopl.github.io)? Your work there doesn’t carry over on its own: use{' '}
+          <strong>Open saved file</strong> with the file you saved.
+        </p>
       </div>
       <div className="welcome__actions">
         <button type="button" className="btn btn--primary" onClick={start}>

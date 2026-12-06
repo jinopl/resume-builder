@@ -10,8 +10,38 @@ export interface MenuItem {
   separated?: boolean;
 }
 
-/** A pill button that opens an accessible dropdown menu (arrow keys, Esc, outside click). */
+/** The File menu: local files and examples. */
 export function FileMenu({ items }: { items: MenuItem[] }) {
+  return (
+    <MenuButton
+      label="File"
+      items={items}
+      trigger={(open) => (
+        <>
+          <IconFile />
+          <span>File</span>
+          <IconChevronDown className={`chevron-icon${open ? ' chevron-icon--open' : ''}`} />
+        </>
+      )}
+    />
+  );
+}
+
+interface MenuButtonProps {
+  /** Accessible name of the menu. */
+  label: string;
+  items: MenuItem[];
+  /** Button content; gets whether the menu is open. */
+  trigger: (open: boolean) => ReactNode;
+  /** Accessible name of the button when its content isn't enough (e.g. icon-only on phones). */
+  triggerLabel?: string;
+  triggerClass?: string;
+  /** Non-interactive line at the top of the menu (e.g. the connected account). */
+  header?: ReactNode;
+}
+
+/** A pill button that opens an accessible dropdown menu (arrow keys, Esc, outside click). */
+export function MenuButton({ label, items, trigger, triggerLabel, triggerClass, header }: MenuButtonProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -74,7 +104,9 @@ export function FileMenu({ items }: { items: MenuItem[] }) {
       <button
         ref={buttonRef}
         type="button"
-        className="pill"
+        className={triggerClass ? `pill ${triggerClass}` : 'pill'}
+        aria-label={triggerLabel}
+        title={triggerLabel}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -86,13 +118,16 @@ export function FileMenu({ items }: { items: MenuItem[] }) {
           }
         }}
       >
-        <IconFile />
-        <span>File</span>
-        <IconChevronDown className={`chevron-icon${open ? ' chevron-icon--open' : ''}`} />
+        {trigger(open)}
       </button>
 
       {open && (
-        <div className="menu" id={menuId} role="menu" aria-label="File" onKeyDown={onMenuKey}>
+        <div className="menu" id={menuId} role="menu" aria-label={label} onKeyDown={onMenuKey}>
+          {header && (
+            <div className="menu__header" role="presentation">
+              {header}
+            </div>
+          )}
           {items.map((item, i) => (
             <div key={item.label}>
               {item.separated && <div className="menu__sep" role="separator" />}

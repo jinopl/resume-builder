@@ -16,6 +16,10 @@ import { APP_VERSION, CHANNEL_LABEL } from './lib/env';
 import { FileMenu } from './ui/FileMenu';
 import { ThemeToggle } from './ui/ThemeToggle';
 import { IconClose, IconDownload, IconLock, IconNew, IconOpen, IconSave, IconSparkle, Logo } from './ui/icons';
+import { useAsk } from './ui/Dialog';
+import { useDrive } from './drive/useDrive';
+import { useDriveStore } from './drive/useDriveStore';
+import { DrivePill } from './drive/DrivePill';
 
 type Notice = {
   kind: 'error' | 'success';
@@ -54,6 +58,8 @@ export default function App() {
   const [notice, setNotice] = useState<Notice>(null);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const { ask, element: dialog } = useAsk();
+  const drive = useDrive({ notify: setNotice, ask });
 
   useEffect(() => {
     if (notice?.kind !== 'success') return;
@@ -100,7 +106,9 @@ export default function App() {
       setNotice({
         kind: 'success',
         text: `Downloaded “${name}”. Check your Downloads folder.`,
-        action: { label: 'Also save an editable copy (.json)', run: onSaveJson },
+        action: drive.link
+          ? { label: 'Also save it to Google Drive', run: () => void drive.savePdf(doc) }
+          : { label: 'Also save an editable copy (.json)', run: onSaveJson },
       });
     } catch (err) {
       console.error(err);
@@ -149,6 +157,7 @@ export default function App() {
   };
 
   const openFile = () => fileRef.current?.click();
+
 
   const left =
     tab === 'design' ? (
@@ -208,6 +217,7 @@ export default function App() {
               { label: 'Save file for later', hint: '.json', icon: <IconSave />, onSelect: onSaveJson },
             ]}
           />
+          <DrivePill drive={drive} doc={doc} />
           <input
             ref={fileRef}
             type="file"
@@ -284,7 +294,9 @@ export default function App() {
             ) : (
               <span>
                 {autosave
-                  ? 'Your resume and cover letter are saved only in this browser, on this device. Nothing is uploaded.'
+                  ? drive.link
+                    ? 'Your resume and cover letter are saved in this browser, on this device, and in your Google Drive when you save them there.'
+                    : 'Your resume and cover letter are saved only in this browser, on this device. Nothing is uploaded.'
                   : 'Autosave is off. Use File → Save file for later before closing this page.'}
               </span>
             )}
@@ -292,6 +304,10 @@ export default function App() {
               Version {APP_VERSION} ·{' '}
               <a href="https://github.com/jinopl/resume-builder" target="_blank" rel="noreferrer">
                 Source on GitHub
+              </a>{' '}
+              ·{' '}
+              <a href="./privacy.html" target="_blank" rel="noreferrer">
+                Privacy
               </a>
             </span>
           </footer>
@@ -310,6 +326,7 @@ export default function App() {
           {busy ? 'Preparing…' : 'Download PDF'}
         </button>
       </div>
+      {dialog}
     </div>
   );
 }
@@ -317,6 +334,7 @@ export default function App() {
 /** Always-visible privacy and autosave state. */
 function SaveStatus({ autosave, saveFailed }: { autosave: boolean; saveFailed: boolean }) {
   const lastSaved = useResumeStore((s) => s.lastSaved);
+  const driveLink = useDriveStore((s) => s.link);
   const [, tick] = useState(0);
   useEffect(() => {
     const t = setInterval(() => tick((n) => n + 1), 30000);
@@ -336,9 +354,16 @@ function SaveStatus({ autosave, saveFailed }: { autosave: boolean; saveFailed: b
     );
   const ago = lastSaved ? Math.round((Date.now() - lastSaved) / 60000) : null;
   return (
-    <p className="save-status" title="Your resume is stored only in this browser. Nothing is uploaded.">
+    <p
+      className="save-status"
+      title={
+        driveLink
+          ? `Your resume is stored in this browser. Google Drive (${driveLink.email}) has a copy when you save it there.`
+          : 'Your resume is stored only in this browser. Nothing is uploaded.'
+      }
+    >
       <IconLock />
-      <span className="save-status__long">Saved only on this device</span>
+      <span className="save-status__long">{driveLink ? 'Saved on this device' : 'Saved only on this device'}</span>
       <span className="save-status__short">On this device</span>
       {ago !== null && <span className="save-status__when">{ago < 1 ? ' · just now' : ` · ${ago} min ago`}</span>}
     </p>

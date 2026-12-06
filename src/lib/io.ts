@@ -18,8 +18,8 @@ export function downloadBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Download the resume as a JSON Resume file. Returns the file name. */
-export function exportJson(resume: Resume): string {
+/** The resume as a JSON Resume file (what "Save file" downloads and Drive stores). */
+export function resumeJsonBlob(resume: Resume): Blob {
   const cleaned = cleanResume(resume);
   const out: Resume = {
     ...cleaned,
@@ -28,11 +28,13 @@ export function exportJson(resume: Resume): string {
   };
   // Put $schema first for readability.
   const { $schema, ...rest } = out;
-  const blob = new Blob([JSON.stringify({ $schema, ...rest }, null, 2)], {
-    type: 'application/json',
-  });
+  return new Blob([JSON.stringify({ $schema, ...rest }, null, 2)], { type: 'application/json' });
+}
+
+/** Download the resume as a JSON Resume file. Returns the file name. */
+export function exportJson(resume: Resume): string {
   const filename = safeFileName(resume.basics.name, '_resume', 'json');
-  downloadBlob(blob, filename);
+  downloadBlob(resumeJsonBlob(resume), filename);
   return filename;
 }
 
@@ -46,11 +48,19 @@ export async function importJsonFile(file: File): Promise<ParseResult> {
   if (file.size > MAX_IMPORT_BYTES) {
     return { ok: false, error: 'That file is too large to be a resume (limit 2 MB).' };
   }
+  return parseJsonText(await file.text(), file.name);
+}
+
+/** Check and parse resume JSON text (a picked file or a file from Drive). */
+export function parseJsonText(text: string, name: string): ParseResult {
+  if (text.length > MAX_IMPORT_BYTES) {
+    return { ok: false, error: 'That file is too large to be a resume (limit 2 MB).' };
+  }
   let data: unknown;
   try {
-    data = JSON.parse(await file.text());
+    data = JSON.parse(text);
   } catch {
-    return { ok: false, error: `"${file.name}" is not valid JSON.` };
+    return { ok: false, error: `"${name}" is not valid JSON.` };
   }
   return parseResume(data);
 }

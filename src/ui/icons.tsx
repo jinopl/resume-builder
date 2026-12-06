@@ -140,3 +140,37 @@ export const IconClose = (p: IconProps) => (
     <path d="m5 5 10 10M15 5 5 15" />
   </Icon>
 );
+
+/** Cloud: Google Drive actions. */
+export const IconCloud = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 15.5a3.5 3.5 0 0 1-.4-6.98A4.75 4.75 0 0 1 14.8 7.6 3.95 3.95 0 0 1 14.5 15.5z" />
+  </Icon>
+);
+
+export const IconCloudUp = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6.5 15.5H6a3.5 3.5 0 0 1-.4-6.98A4.75 4.75 0 0 1 14.8 7.6a3.95 3.95 0 0 1-.8 7.9h-.5" />
+    <path d="M10 17.5v-7M7.5 12.5 10 10l2.5 2.5" />
+  </Icon>
+);
+
+export const IconCloudDown = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6.5 15.5H6a3.5 3.5 0 0 1-.4-6.98A4.75 4.75 0 0 1 14.8 7.6a3.95 3.95 0 0 1-.8 7.9h-.5" />
+    <path d="M10 10v7.5M7.5 15 10 17.5l2.5-2.5" />
+  </Icon>
+);
+
+export const IconUnlink = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8.5 11.5 6.8 13.2a2.5 2.5 0 0 1-3.5-3.5L5 8M11.5 8.5l1.7-1.7a2.5 2.5 0 0 1 3.5 3.5L15 12M3 3l14 14" />
+  </Icon>
+);
+
+export const IconCloudCheck = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 15.5a3.5 3.5 0 0 1-.4-6.98A4.75 4.75 0 0 1 14.8 7.6 3.95 3.95 0 0 1 14.5 15.5z" />
+    <path d="m7.75 11.5 1.6 1.6 3-3.2" />
+  </Icon>
+);

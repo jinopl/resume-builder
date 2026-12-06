@@ -56,6 +56,7 @@
   --paper-ghost: #e9ecf0;
   --paper-ghost-text: #5d6877;
   --crop-mask: rgba(29, 53, 87, 0.55);  /* dims the photo outside the crop shape */
+  --scrim: rgba(29, 53, 87, 0.45);      /* behind modal dialogs */
   --shadow-sm: 0 1px 2px rgba(29, 53, 87, 0.12);
   --shadow-page: 0 1px 3px rgba(29, 53, 87, 0.12), 0 8px 24px rgba(29, 53, 87, 0.09);
   --shadow-menu: 0 12px 32px -8px rgba(29, 53, 87, 0.24), 0 2px 6px rgba(29, 53, 87, 0.08);
@@ -122,6 +123,7 @@
   --paper-ghost: #e9ecf0;
   --paper-ghost-text: #5d6877;
   --crop-mask: rgba(0, 0, 0, 0.62);
+  --scrim: rgba(0, 0, 0, 0.6);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow-page: 0 1px 3px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-menu: 0 16px 36px -8px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
@@ -155,6 +157,26 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .save-status--warn { color: var(--warn); }
 .save-status--warn svg { color: var(--warn); }
 .save-status__short { display: none; }
+
+/* ---------- Dialogs (native <dialog>) ---------- */
+.dialog {
+  width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text);
+  box-shadow: var(--shadow-menu);
+}
+.dialog::backdrop { background: var(--scrim); }
+.dialog__inner { padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 12px; }
+.dialog__title { font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
+.dialog__body { line-height: 1.55; display: flex; flex-direction: column; gap: 10px; }
+.dialog__body a { color: var(--accent); }
+.dialog__list { padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.dialog__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.dialog__actions .btn--ghost { margin-left: auto; }
+@media (max-width: 480px) {
+  .dialog__actions { flex-direction: column; align-items: stretch; }
+  .dialog__actions .btn { white-space: normal; height: auto; min-height: 44px; padding: 8px 14px; }
+  .dialog__actions .btn--ghost { margin-left: 0; }
+}
 .toolbar { display: flex; gap: 8px; align-items: center; justify-self: end; }
 .channel-badge {
   font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
@@ -190,6 +212,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pill--icon { width: 40px; padding: 0; justify-content: center; }
 .chevron-icon { transition: transform .15s; margin-right: -4px; }
 .chevron-icon--open { transform: rotate(180deg); }
+/* Google Drive pill: the cloud shows the sync state; an amber dot means changes aren't on Drive yet. */
+.drive-pill__icon { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; }
+.drive-pill__dot {
+  position: absolute; top: -1px; right: -3px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--try-icon-bg); box-shadow: 0 0 0 2px var(--surface);
+}
+.menu__header { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
+.menu__header-title { font-weight: 700; font-size: 0.9rem; }
+.menu__header-sub { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
 .icon-btn {
   border: 0; background: transparent; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; color: var(--muted);
   display: inline-grid; place-items: center;
@@ -456,6 +487,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .welcome h2 { font-size: 1.15rem; font-weight: 700; color: var(--know-title); }
 .welcome p { margin-top: 4px; line-height: 1.5; max-width: 62ch; }
+.welcome .welcome__moved { font-size: 0.9rem; color: var(--muted); }
 .welcome__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .welcome__actions .link-btn { margin-left: 4px; }
 .welcome__close { position: absolute; top: 8px; right: 8px; color: inherit; }
@@ -656,6 +688,10 @@ div.issue { padding: 8px 0; }
   .bottombar .btn--primary { flex: 1.4; }
 }
 
+@media (max-width: 1100px) {
+  .pill.drive-pill { width: 40px; padding: 0; justify-content: center; }
+  .drive-pill__text, .drive-pill__chevron { display: none; }
+}
 @media (max-width: 760px) {
   .topbar { display: flex; flex-wrap: wrap; gap: 10px 12px; padding: 10px 16px; position: relative; }
   .toolbar { margin-left: auto; }
@@ -674,6 +710,12 @@ div.issue { padding: 8px 0; }
   .pill { padding: 0 12px; }
   .pill--icon { padding: 0; }
   .toolbar { gap: 6px; }
+  /* Keep brand + theme + File + Drive on one row at 360px. */
+  .topbar { column-gap: 8px; }
+  .toolbar { gap: 4px; }
+  .pill--icon, .pill.drive-pill { width: 38px; height: 38px; }
+  .pill { height: 38px; padding: 0 10px; }
+  .menu-root .pill .chevron-icon { display: none; }
   .chapter__num { font-size: 1.9rem; }
   .chapter__heading h2 { font-size: 1.2rem; }
 }

@@ -15,8 +15,8 @@ Free, private, browser-only resume and cover letter builder. No backend: all dat
 
 | Where | URL | Comes from |
 |---|---|---|
-| Live | https://jinopl.github.io/resume-builder/ | latest `v*` tag |
-| Dev preview | https://jinopl.github.io/resume-builder/dev/ | head of `dev` |
+| Live | https://resume.opsjp.in/ | latest `v*` tag |
+| Dev preview | https://resume.opsjp.in/dev/ | head of `dev` |
 | Local | http://localhost:5173 | working tree |
 
 Flow:
@@ -37,9 +37,18 @@ Rules for Claude:
 
 - `.github/workflows/ci.yml`: `npm ci` plus `npm run build` on pushes to `main`/`dev`/`v*` tags and on PRs.
 - `.github/workflows/deploy.yml`: triggered by `workflow_run` when CI succeeds (push events only, skipped for `main`), or manually. It builds the **latest `v*` tag** into `/` and **`origin/dev`** into `/dev/`, then publishes both in one Pages artifact (each Pages deploy replaces the whole site). Because `workflow_run` runs on the default branch, the `github-pages` environment's default "main only" rule needs no changes. **Don't switch Pages to "Deploy from a branch".**
-- Build-time env vars: `VITE_APP_VERSION` (tag, `dev-<sha>`, or `local` when unset) and `VITE_CHANNEL=dev` for the preview. See `src/lib/env.ts`. The dev channel uses the localStorage prefix `resume-builder-dev:` (the live site uses `resume-builder:`) because both sites share the `jinopl.github.io` origin, and it shows a "Dev preview" badge. Local dev shows a "Local" badge.
+- Build-time env vars: `VITE_APP_VERSION` (tag, `dev-<sha>`, or `local` when unset) and `VITE_CHANNEL=dev` for the preview. See `src/lib/env.ts`. The dev channel uses the localStorage prefix `resume-builder-dev:` (the live site uses `resume-builder:`) because both sites share the `resume.opsjp.in` origin, and it shows a "Dev preview" badge. Local dev shows a "Local" badge.
 - `vite.config.ts` uses `base: './'` so builds work under any sub-path. The pdf.js worker is bundled via `?worker` as a `.js` file so any static host serves it with the right MIME type.
+- **Custom domain:** `resume.opsjp.in` is set on the `resume-builder` repo (Settings → Pages), with **Enforce HTTPS**. DNS is on Cloudflare: `CNAME resume → jinopl.github.io`, **DNS only (grey cloud)**; proxying breaks GitHub's certificate. The old `jinopl.github.io/resume-builder/` addresses redirect to it. No `CNAME` file is needed because Pages deploys through Actions.
 - The GitHub user site `jinopl.github.io` must have **no custom domain**. A custom domain there (e.g. the old `jino.pl`) redirects all project pages away and breaks the site.
+
+## Google Drive (optional feature)
+
+- Code in `src/drive/`: `auth.ts` (Google Identity Services token flow, token in memory only), `api.ts` (Drive v3 via `fetch`), `useDriveStore.ts` (remembers email, file IDs and sync markers, never the token), `useDrive.tsx` (actions, dialogs, notices), `DrivePill.tsx` (the "Google Drive" pill next to File: connects in one click, then a menu; its icon shows the sync state).
+- Scope is only `drive.file`: the app sees only files it created. Files go into a "Resume Builder" folder ("Resume Builder (dev)" on `/dev/`, "Resume Builder (local)" on localhost).
+- OAuth client ID is in `src/lib/env.ts` (public by design). Its authorized JavaScript origins are `https://resume.opsjp.in` and `http://localhost:5173`; a new origin (another port, another host) must be added in Google Cloud → Google Auth Platform → Clients first. The consent screen uses the authorized domain `opsjp.in` and links to `public/privacy.html`.
+- Test without Google: `npm run dev`, open `http://localhost:5173/?fakeDrive`, and drive failures from the console with `fakeDrive.*` (see `src/drive/fake.ts`; dev builds only).
+- Claude can't sign in to Google for the user: real-Drive testing is the user's job.
 
 ## Code map
 

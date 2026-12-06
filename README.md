@@ -35,8 +35,8 @@ npm run build      # type-check + production build into dist/
 
 | Where | URL | Updated when |
 |---|---|---|
-| Live site | https://jinopl.github.io/resume-builder/ | a new `v*` tag is pushed |
-| Dev preview | https://jinopl.github.io/resume-builder/dev/ | `dev` is pushed |
+| Live site | https://resume.opsjp.in/ | a new `v*` tag is pushed |
+| Dev preview | https://resume.opsjp.in/dev/ | `dev` is pushed |
 | Local | http://localhost:5173 | `npm run dev` |
 
 Workflow:
