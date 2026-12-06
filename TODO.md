@@ -23,7 +23,7 @@ From using the live site as a new visitor on a laptop and a phone: starting from
 11. [ ] **Offline use and install.** Add a web app manifest and a service worker so the app works offline after the first visit and can be added to a phone's home screen. Make sure updates still show up after a release (prompt to reload).
 
 Smaller points:
-- [ ] The "used the old jinopl.github.io address" note shows to every first-time visitor and confuses new users. Make it smaller (a footer link or one line), or remove it sooner than March 2027.
+- [x] The "used the old jinopl.github.io address" note confused new visitors: removed (2026-12-06).
 - [ ] Light grey placeholder text ("Jane Doe", "Bengaluru") can look like real values. Make placeholders lighter, or prefix them with "e.g.".
 - [ ] Hindi, other Indian scripts and the ₹ sign don't render in the PDF. Already planned as Phase 3b below.
 
@@ -84,7 +84,7 @@ Open questions:
 **Setup done (2026-12-06):**
 - Domain: `resume.opsjp.in` on GitHub Pages, with DNS on Cloudflare (`CNAME resume → jinopl.github.io`, DNS only). Enforce HTTPS is on, and the old `jinopl.github.io/resume-builder/` links redirect. Cloudflare Pages was considered and not used, because the tag-based release flow already works on GitHub Pages.
 - Google Cloud: the Drive API is enabled, the consent screen uses the authorized domain `opsjp.in`, and the Web OAuth client allows `https://resume.opsjp.in` and `http://localhost:5173`. It's **published to production**.
-- The domain switched before any "we're moving" banner, so saved data on the old address doesn't carry over. The welcome banner tells those users to use Open saved file.
+- The domain switched before any "we're moving" banner, so saved data on the old address doesn't carry over. The welcome banner told those users to use Open saved file; that note was removed on 2026-12-06.
 
 **Scenarios covered in v1:**
 - Connect, save and update one `resume.json`.
@@ -104,7 +104,7 @@ Open questions:
 - The token is never stored.
 
 **Follow-ups:**
-- [ ] **Remove the old-address line** ("Used Resume Builder at its old address…") from `src/editor/ExampleBanner.tsx` after a few months, around **March 2027**.
+- [x] **Removed the old-address line** from the welcome banner (2026-12-06), earlier than planned, because it confused new visitors.
 - [ ] Optional: **brand verification** in Google Cloud (Verification Center), so the consent screen shows "Resume Builder" instead of only the domain.
 - [ ] Test the live site with a Google account that wasn't a test user.
 - [ ] *Later:* several resumes per Drive (one per job, or a family sharing an account). v1 keeps a single `resume.json`.

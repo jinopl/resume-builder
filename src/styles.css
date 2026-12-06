@@ -487,7 +487,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .welcome h2 { font-size: 1.15rem; font-weight: 700; color: var(--know-title); }
 .welcome p { margin-top: 4px; line-height: 1.5; max-width: 62ch; }
-.welcome .welcome__moved { font-size: 0.9rem; color: var(--muted); }
 .welcome__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .welcome__actions .link-btn { margin-left: 4px; }
 .welcome__close { position: absolute; top: 8px; right: 8px; color: inherit; }
