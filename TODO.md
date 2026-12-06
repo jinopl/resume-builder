@@ -1,6 +1,33 @@
 # To do
 
-## Phase 3a: Job description keyword matching (target `v1.3.0`)
+## Done
+
+- **v1.5.0** (2026-12-06): optional **Google Drive save**, plus the move to **https://resume.opsjp.in**. Details and follow-ups below.
+- **v1.4.0**: **photo templates** (Profile, Banner) and an optional date of birth. The photo is not ATS-safe, so it only appears on those two templates; the ATS templates stay photo-free.
+- **v1.3.0**: **Textbook Chapters** redesign (numbered chapters, contents rail, coaching boxes), download feedback, onboarding examples (experienced and fresher), and Check issues that jump to the right field.
+
+## Gaps found in an end-user review (2026-12-06)
+
+From using the live site as a new visitor on a laptop and a phone: starting from scratch, filling in details and a job, then trying Design, Check and the cover letter. Ordered by impact. **Top 5 for impact:** 1, 2, 3 + 4 (together), 7 and 10 (quick).
+
+1. [ ] **Import an existing resume.** Most people already have a PDF or Word resume or a LinkedIn profile, but "Open saved file" only takes the app's own `.json`, so everyone starts by retyping. Idea: upload an old PDF (or a LinkedIn "Save to PDF"), extract the text with pdf.js in the browser, and fill in what can be recognised (name, email, phone, headings, dates), for the user to check. Nothing is uploaded.
+2. [ ] **More sections, and custom sections.** Add **Internships**, **Positions of responsibility**, **Extra-curricular activities**, **Volunteering**, **Publications**, **Hobbies / Interests** and **References**, plus "Add a custom section" (title + entries). Indian campus resumes almost always use several of these. Keep them in the JSON Resume schema where it has a field (`volunteer`, `publications`, `interests`, `references`), and use `meta` for the rest.
+3. [ ] **Easier, safer dates.** Work and other dates are free text that must be `YYYY-MM`. "March 2022" and "present" are only flagged later in Check, under "Fix first". Use month + year pickers (or accept "Mar 2022" and convert it), add an "I currently work here" tick box instead of "leave the end date empty", and show date of birth as DD/MM/YYYY (the browser picker showed US `mm/dd/yyyy`).
+4. [ ] **Flag mistakes where you type.** `priya.sharma@gmail` (no `.com`) gets no warning in the field, and Personal details still shows its green tick; only Check notices. Show inline hints for email, phone (suggest +91 / country code), dates and URLs, and make the chapter ticks agree with Check.
+5. [ ] **Paper size: A4 or US Letter.** All templates are A4 only (`<Page size="A4">` in `layout.tsx`, `profile.tsx`, `banner.tsx`). Add a choice in Design, saved in `meta`, and re-check that the examples still fit on one page on Letter.
+6. [ ] **More than one resume.** People tailor a resume per job. Add "Duplicate this resume" and a simple list of versions (in the browser, and as separate files on Drive). Overlaps with Drive follow-up "several resumes".
+7. [ ] **A starter cover letter.** The letter body starts empty. Offer a starter letter built from the user's own resume (name, role, top skill, years of experience, plus the company and job typed in "The job"), clearly marked for them to edit. A fresher version and an experienced version.
+8. [ ] **Word (.docx) download.** Many Indian recruiters and some portals ask for a Word file. Generate a simple ATS-safe .docx in the browser (e.g. with the `docx` library), matching the single-column templates.
+9. [ ] **Undo.** Removing an entry asks first but can't be undone, and "Start my resume" clears the example with no way back except File → Example. Add an "Undo" button on the notice after removals and after clearing.
+10. [ ] **Link previews and search.** No Open Graph / Twitter tags, so links shared on WhatsApp or LinkedIn show no image or description. Add `og:title`, `og:description`, `og:image` (a 1200×630 preview), `og:url` set to `https://resume.opsjp.in/`, and a more descriptive `<title>`, e.g. "Free Resume Builder – private, ATS-friendly, no sign-up".
+11. [ ] **Offline use and install.** Add a web app manifest and a service worker so the app works offline after the first visit and can be added to a phone's home screen. Make sure updates still show up after a release (prompt to reload).
+
+Smaller points:
+- [ ] The "used the old jinopl.github.io address" note shows to every first-time visitor and confuses new users. Make it smaller (a footer link or one line), or remove it sooner than March 2027.
+- [ ] Light grey placeholder text ("Jane Doe", "Bengaluru") can look like real values. Make placeholders lighter, or prefix them with "e.g.".
+- [ ] Hindi, other Indian scripts and the ₹ sign don't render in the PDF. Already planned as Phase 3b below.
+
+## Phase 3a: Job description keyword matching (next feature, target `v1.6.0`)
 
 English only for now (no multi-language / Unicode work).
 
@@ -23,19 +50,9 @@ Open questions (decide before building):
 - Built-in keyword list: general tech/business (software, data, cloud, PM, finance, marketing, sales, HR), or one focused field?
 - Placement: inside the **Check** tab under the Resume score, or its own **Match** tab?
 
-## Photo option (planned for later)
+## Photo option: shipped in v1.4.0
 
-Prototype built and tested locally, then parked. Its code is saved in a git stash: `photo feature WIP (from feature/photo)`. Restore it on a new branch with `git checkout -b feature/photo dev && git stash pop`.
-
-What the prototype did:
-- Photo stored in the JSON as a Base64 data URL in `basics.image` (standard JSON Resume field). It's cropped to a square and resized to 400×400 JPEG in the browser (~30–60 KB), and never uploaded. Linked (web URL) photos are kept in the file but not loaded.
-- Settings in `meta.photo`: `show` (on/off), `shape` (circle / rounded / square), `size` (small / medium / large).
-- Editor: Add photo → crop (zoom + drag) → Use photo; Replace / Remove; note about where photos are expected (EU, Middle East, Asia) vs not (US, UK, Canada, Australia). Check tab shows a tip when it's on.
-- PDF: photo right of the header (Classic, Modern, Compact); left with a matching spacer so the text stays centred (Executive). The cover letter shows it too. Extracted text is identical with or without the photo.
-
-Open issues to decide:
-- **Large** size pushes the Classic example onto 2 pages (all other combinations fit). Options: accept it, or make the Classic header more compact when a photo is shown.
-- Option A (a dedicated "Profile" template designed around the photo) vs Option B (photo setting on every template, what the prototype does), or both.
+Built as dedicated photo templates (Profile, Banner) rather than a photo setting on every template. The older prototype (photo on every template) is still in a git stash, `photo feature WIP (from feature/photo)`. It's no longer needed: drop it with `git stash drop` once you're sure.
 
 ## Anonymous visit counting (planned)
 
@@ -47,7 +64,7 @@ Plan:
 1. **User:** create a free GoatCounter account and pick a site code (e.g. `resume-builder`).
 2. **Script on the live build only:** not on local (`VITE_APP_VERSION=local`) or the `/dev/` preview (`VITE_CHANNEL=dev`), so testing doesn't count. Respect "Do Not Track".
 3. **Optional events** (action name only, never resume content): PDF downloaded (resume / cover letter), JSON saved, template chosen.
-4. **Privacy wording:** update the app's privacy text to stay true, e.g. "We count anonymous visits (no cookies, no personal data). Your resume never leaves your browser."
+4. **Privacy wording:** update the app's privacy text to stay true, e.g. "We count anonymous visits (no cookies, no personal data). Your resume never leaves your browser." Also update the "No tracking" section of `public/privacy.html`.
 5. **Test:** nothing is sent from localhost or `/dev/`; after release, live visits show up in the dashboard.
 
 Open questions:
@@ -55,76 +72,46 @@ Open questions:
 - Which events to track (none, downloads only, or all three)?
 - No visible visitor counter on the page for now: a small number on a new tool lowers trust.
 
-## Google Drive save (built on `dev`, target `v1.5.0`)
+## Google Drive save: shipped in v1.5.0
 
-**Why:** let users keep their resume in their own Google Drive (backup, open on another device) and save PDFs there, still with no backend. The browser talks straight to the user's Drive; nothing goes to us.
+**What shipped:**
+- A **Google Drive** pill next to File. One click connects, after a dialog that says the feature is optional. Once connected it's a menu: Save to Drive, Open from Drive, Save PDF to Drive, Disconnect. Its icon shows the state: a tick when up to date, an amber dot for unsaved changes, a spinner while busy.
+- Browser-only: the Google Identity Services token flow (token in memory only) and the Drive v3 API via `fetch`, with the `drive.file` scope only. Files go into a "Resume Builder" folder ("Resume Builder (dev)" on `/dev/`, "Resume Builder (local)" on localhost).
+- `public/privacy.html` for the consent screen, linked from the footer.
+- Dev-only fake Drive for testing: `http://localhost:5173/?fakeDrive`, controlled with `window.fakeDrive` in the console.
+- Code: `src/drive/` (see the Google Drive section in CLAUDE.md).
 
-Approach:
-- **"Connect Google Drive"**, not a Google sign-in or account. Google Identity Services token flow + plain `fetch` to the Drive v3 API. Load Google's script only when the user clicks Connect.
-- **Scope `drive.file` only**: the app sees only files it created, never the rest of the Drive. Google treats it as non-sensitive (no security review).
-- Create a visible **"Resume Builder"** folder holding `resume.json` (JSON Resume, same as Save file) and `<Name> - Resume.pdf` / `<Name> - Cover letter.pdf`. Saving again updates the same file (Drive keeps version history).
-- The dev preview uses a separate folder, **"Resume Builder (dev)"**, because live and dev share one origin (`resume.opsjp.in`).
-- Show the connected email via a Drive `about` call (no extra scope).
+**Setup done (2026-12-06):**
+- Domain: `resume.opsjp.in` on GitHub Pages, with DNS on Cloudflare (`CNAME resume → jinopl.github.io`, DNS only). Enforce HTTPS is on, and the old `jinopl.github.io/resume-builder/` links redirect. Cloudflare Pages was considered and not used, because the tag-based release flow already works on GitHub Pages.
+- Google Cloud: the Drive API is enabled, the consent screen uses the authorized domain `opsjp.in`, and the Web OAuth client allows `https://resume.opsjp.in` and `http://localhost:5173`. It's **published to production**.
+- The domain switched before any "we're moving" banner, so saved data on the old address doesn't carry over. The welcome banner tells those users to use Open saved file.
 
-Plan:
-1. `src/lib/drive.ts`: connect, find or create the folder, upload, update, list, download.
-2. Buttons: **Save to Drive**, **Open from Drive**, **Save PDF to Drive** (next to Download PDF). PDF export returns a blob as well as downloading.
-3. Drive status next to the save status.
-4. Conflict prompt: "Drive has a newer version: use it or keep this one?" Never overwrite silently.
-5. Privacy wording: "Saved on this device, plus your Google Drive if you connect it."
-6. `privacy.html` page (needed for the OAuth consent screen).
+**Scenarios covered in v1:**
+- Connect, save and update one `resume.json`.
+- Open on a new device.
+- Save a PDF, replacing the previous one.
+- Disconnect.
+- A conflict between devices asks which version to keep.
+- A warning before opening over unsaved work.
+- The example resume can't be saved.
+- Expired access asks to reconnect.
+- A blocked popup, refused access, offline and a full Drive each get a plain message.
+- A deleted or binned file is recreated.
+- A renamed or moved file still works, because the file ID is stored.
+- A broken file is checked before loading.
+- Shows which account is connected.
+- Separate folders for live, dev and local.
+- The token is never stored.
 
-**Domain and hosting (decided 2026-12-06):** move the app to **`https://resume.opsjp.in`**, still hosted on **GitHub Pages**, with DNS on **Cloudflare**.
-- **Why:** Google needs the consent screen's home page and privacy policy on an authorized domain you own and have verified. A `github.io` address is likely refused ("Domain not found" in a 2026 forum report), which would block publishing to production.
-- **Why GitHub Pages over Cloudflare Pages:** the tag-based release and rollback flow already works. Cloudflare's automatic deploys work per branch, not per tag, so switching would mean rewriting the deploy workflow. Revisit later if we want header rules or branch preview addresses.
-- **User setup:**
-  1. Cloudflare DNS: `CNAME` `resume` → `jinopl.github.io`, **DNS only (grey cloud)**, not proxied. The proxy breaks GitHub's certificate and can cause redirect loops.
-  2. GitHub `resume-builder` repo → Settings → Pages → Custom domain `resume.opsjp.in`, then **Enforce HTTPS** once the certificate is ready. No `CNAME` file or workflow change is needed (the site deploys through Actions; `base: './'` works anywhere). Optional: verify `opsjp.in` in the GitHub account's Pages settings.
-  3. The `jinopl.github.io` **user site keeps no custom domain**, as before.
-  4. Google Search Console: verify `opsjp.in` as a **Domain** property (a `TXT` record in Cloudflare).
-- **After the switch:** GitHub redirects `jinopl.github.io/resume-builder/` (and `/dev/`) to `resume.opsjp.in` (and `/dev/`). Old links keep working, but **saved data does not move**, because the browser keeps it per address.
-  - **Done 2026-12-06:** the domain was switched before any moving banner, so the banner step was skipped. The welcome banner now says: "Used Resume Builder at its old address (jinopl.github.io)? … use Open saved file". Remove that line after a few months.
-  - Update CLAUDE.md (URLs, post-push checks) and the README.
-
-**Google Cloud setup** (user; Claude can't create accounts or projects):
-- Google Cloud project → enable the Drive API → OAuth consent screen / branding: authorized domain `opsjp.in`, home page `https://resume.opsjp.in/`, privacy policy `https://resume.opsjp.in/privacy.html`.
-- **Web** OAuth client ID with authorized origins `https://resume.opsjp.in` and `http://localhost:5173`. The client ID is public and safe to put in the code.
-- Build and test in **Testing** mode (listed test users only, access expires after 7 days), then publish to **In production**.
-
-Scenarios to handle (**v1** = in the first release):
-- Everyday use
-  1. **v1** First connect: create the "Resume Builder" folder and save `resume.json`.
-  2. **v1** Save again: update the same file, not a duplicate (Drive keeps versions).
-  3. **v1** New device: connect, then Open from Drive loads the resume.
-  4. **v1** Save PDF to the folder, replacing the previous one. *Later:* dated names to keep each version.
-  5. **v1** Disconnect: the local copy stays and Drive files aren't touched.
-- Copies out of step
-  6. **v1** Edited on two devices: if Drive changed since this browser last loaded it, ask "use Drive's version or keep this one?" Never overwrite silently.
-  7. **v1** Opening from Drive over unsaved local work: warn first.
-  8. **v1** Example resume loaded: don't let the sample be saved over the user's real file.
-  9. *Later:* several resumes (one per job, or a family sharing an account). v1 keeps one `resume.json`.
-- Access and errors
-  10. **v1** Access expired (~1 hour): the next save asks to reconnect without losing changes.
-  11. **v1** Popup blocked: explain how to allow it.
-  12. **v1** User says no on Google's permission screen: the app keeps working as before.
-  13. **v1** Offline or network error: a clear message, and the local copy is kept.
-  14. Drive full: show Google's storage error in plain words.
-  15. Access removed in the Google account settings: ask to connect again.
-- Files changed outside the app
-  16. **v1** Folder or file deleted or binned: recreate it on the next save.
-  17. **v1** File renamed or moved: still works, because we store the Drive file ID, not the name.
-  18. File edited by hand or replaced: check it on open and show an error, not broken data.
-  19. The user's own folder with the same name: the app can't see it (`drive.file`), so it makes its own. Mention this in the help text.
-- Accounts and privacy
-  20. **v1** Several Google accounts: show which one is connected ("Saving to …").
-  21. Shared computer: nothing granting Drive access is left after disconnecting.
-  22. **v1** Live vs dev: separate folders.
-  23. **v1** Privacy wording stays true.
-- Version changes
-  24. Old `resume.json` on Drive after a future JSON format change: migrate it the same way as local files.
-
-Open questions:
-- Explicit saves only (recommended for v1), or automatic Drive saves while the access is valid? Browser-only access lasts about 1 hour with no silent refresh, so automatic saves need a reconnect prompt.
+**Follow-ups:**
+- [ ] **Remove the old-address line** ("Used Resume Builder at its old address…") from `src/editor/ExampleBanner.tsx` after a few months, around **March 2027**.
+- [ ] Optional: **brand verification** in Google Cloud (Verification Center), so the consent screen shows "Resume Builder" instead of only the domain.
+- [ ] Test the live site with a Google account that wasn't a test user.
+- [ ] *Later:* several resumes per Drive (one per job, or a family sharing an account). v1 keeps a single `resume.json`.
+- [ ] *Later:* dated PDF names, to keep each version as a separate file.
+- [ ] *Later:* a help note that the app can't see a "Resume Builder" folder the user made themselves, so it creates its own.
+- [ ] *Later:* when the JSON format changes, migrate an older `resume.json` from Drive the same way as local files.
+- [ ] Open question: automatic Drive saves while access is valid? Access lasts about 1 hour with no silent refresh, so this would need a reconnect prompt. v1 saves only when the user asks.
 
 ## Later ideas
 
