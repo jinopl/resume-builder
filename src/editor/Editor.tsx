@@ -5,6 +5,7 @@ import { useScrollSpy } from './useScrollSpy';
 import { PHONE_QUERY, useMedia } from '../lib/useMedia';
 import { PhotoEditor } from './PhotoField';
 import { getTemplate } from '../templates';
+import { dmyToIso, formatFullDate, isValidDate } from '../lib/dates';
 import { BulletsField, DateField, ListEditor, SectionCard, TagsField, TextArea, TextField } from './fields';
 
 function BasicsEditor() {
@@ -34,11 +35,12 @@ function BasicsEditor() {
         <TextField
           field="birthDate"
           label="Date of birth (optional)"
-          // A picker for full dates; an imported "2002" or "2002-03" stays editable as text.
-          type={!basics.birthDate || /^\d{4}-\d{2}-\d{2}$/.test(basics.birthDate) ? 'date' : 'text'}
-          max={new Date().toISOString().slice(0, 10)}
-          value={basics.birthDate}
-          onChange={set('birthDate')}
+          // Typed as dd/mm/yyyy (the browser's date picker follows its own language, often mm/dd/yyyy).
+          // A complete date is stored as YYYY-MM-DD; anything else is kept as typed until it is.
+          placeholder="dd/mm/yyyy"
+          value={basics.birthDate && /^\d{4}-\d{2}-\d{2}$/.test(basics.birthDate) ? formatFullDate(basics.birthDate) : basics.birthDate}
+          onChange={(v) => set('birthDate')(dmyToIso(v) ?? v)}
+          error={isValidDate(basics.birthDate) ? undefined : 'Use dd/mm/yyyy, e.g. 14/04/1996'}
           hint="Common in India, the Middle East and parts of Europe and Asia. Leave it empty for the US, UK, Canada and Australia."
         />
       </div>

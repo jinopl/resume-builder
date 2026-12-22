@@ -17,11 +17,21 @@ export function formatDate(value?: string): string {
   return month ? `${MONTHS[Number(month) - 1]} ${year}` : year;
 }
 
-/** "2002-03-12" → "12 Mar 2002". Shorter dates fall back to formatDate. */
+/** "2002-03-12" → "12/03/2002" (date of birth, day first). Shorter dates fall back to formatDate. */
 export function formatFullDate(value?: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value?.trim() ?? '');
   if (!m || !DATE_PATTERN.test(m[0])) return formatDate(value);
-  return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}`;
+  return `${m[3]}/${m[2]}/${m[1]}`;
+}
+
+/** "14/04/1996" (day first) → "1996-04-14". Undefined unless it is a complete, real date. */
+export function dmyToIso(text: string): string | undefined {
+  const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(text.trim());
+  if (!m) return undefined;
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return undefined;
+  return date.toISOString().slice(0, 10);
 }
 
 /** "Mar 2021 – Present", "2018 – 2022", or a single date. */

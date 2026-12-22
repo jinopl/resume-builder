@@ -72,7 +72,7 @@ export function runChecks(raw: Resume, pageCount: number): Issue[] {
     add('tip', 'Personal details', 'Add your LinkedIn profile URL.', at('edit-basics', 'profiles'));
 
   if (b.birthDate) {
-    if (!isValidDate(b.birthDate)) add('error', 'Personal details', 'Date of birth: use the date picker, or YYYY-MM-DD.', at('edit-basics', 'birthDate'));
+    if (!isValidDate(b.birthDate)) add('error', 'Personal details', 'Date of birth: use dd/mm/yyyy, e.g. 14/04/1996.', at('edit-basics', 'birthDate'));
     else
       add(
         'tip',

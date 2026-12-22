@@ -24,7 +24,7 @@ export const BasicsSchema = z
     phone: str,
     /**
      * Not part of the JSON Resume standard (other tools ignore it). Optional,
-     * ISO date (YYYY-MM-DD); printed as "Date of birth: 12 Mar 2002".
+     * ISO date (YYYY-MM-DD); printed as "Date of birth: 12/03/2002".
      */
     birthDate: str,
     url: str,
