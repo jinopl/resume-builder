@@ -1,8 +1,4 @@
-import { GlobalWorkerOptions, getDocument } from 'pdfjs-dist';
-// Vite bundles this as a .js worker file, so any static host serves it correctly.
-import PdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?worker';
-
-GlobalWorkerOptions.workerPort = new PdfWorker();
+import { getDocument } from '../lib/pdfjs';
 
 /** Rasterise a PDF blob into canvases (one per page, up to `maxPages`). */
 export async function renderPages(

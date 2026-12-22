@@ -81,7 +81,8 @@ function makeStyles(v: Variant, t: Theme) {
     headingRule: { flex: 1, marginLeft: 8, borderBottomWidth: 0.5, borderBottomColor: tint(t.accent, 0.7) },
     entry: { marginBottom: sp(9) },
     row: { flexDirection: 'row', justifyContent: 'space-between' },
-    entryTitle: { fontFamily: t.font.bold, fontSize: z(10.4), flexShrink: 1, paddingRight: 8 },
+    // flexGrow + flexBasis 0 makes a long title wrap instead of running under the date.
+    entryTitle: { fontFamily: t.font.bold, fontSize: z(10.4), flexGrow: 1, flexShrink: 1, flexBasis: 0, paddingRight: 8 },
     date: { fontSize: z(8.8), color: t.muted, flexShrink: 0, marginTop: 1 },
     org: { fontSize: z(9.4), color: t.accent, marginTop: 1 },
     paragraph: { marginTop: 2 },

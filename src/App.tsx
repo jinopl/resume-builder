@@ -6,6 +6,7 @@ import { DesignPanel } from './design/DesignPanel';
 import { Checker } from './checker/Checker';
 import { Preview } from './preview/Preview';
 import { exportJson, importJsonFile } from './lib/io';
+import { importPdfFile } from './import/importPdf';
 import { downloadPdf } from './lib/pdf';
 import { ExampleBanner } from './editor/ExampleBanner';
 import { useScore } from './checker/useScore';
@@ -58,6 +59,7 @@ export default function App() {
   const [notice, setNotice] = useState<Notice>(null);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const pdfRef = useRef<HTMLInputElement>(null);
   const { ask, element: dialog } = useAsk();
   const drive = useDrive({ notify: setNotice, ask });
 
@@ -94,6 +96,39 @@ export default function App() {
     } else {
       setNotice({ kind: 'error', text: result.error });
     }
+  };
+
+  const onImportPdf = async (file: File | undefined) => {
+    if (!file) return;
+    const hasData = !example && !!(resume.basics.name || resume.work.length || resume.education.length);
+    if (hasData) {
+      const choice = await ask({
+        title: 'Replace your resume with this PDF?',
+        body: (
+          <p>
+            The details read from “{file.name}” replace what’s in the editor now. Your design and cover letter stay.
+            Use File → Save file for later first if you want to keep the current version.
+          </p>
+        ),
+        actions: [{ id: 'import', label: 'Replace with the PDF', primary: true }],
+        cancelLabel: 'Cancel',
+      });
+      if (choice !== 'import') return;
+    }
+    setNotice(null);
+    const result = await importPdfFile(file, resume, !!example);
+    if (!result.ok) {
+      setNotice({ kind: 'error', text: result.error });
+      return;
+    }
+    replace(result.resume, true);
+    setDoc('resume');
+    setTab('edit');
+    const skipped = result.skipped.length ? ` Not imported: ${result.skipped.join(', ')}.` : '';
+    setNotice({
+      kind: 'success',
+      text: `Read “${file.name}”: found ${result.found.join(', ')}. This is a best guess, so check every section and fix anything in the wrong place.${skipped} The PDF never left your browser.`,
+    });
   };
 
   const onDownloadPdf = async () => {
@@ -215,6 +250,13 @@ export default function App() {
                 separated: true,
               },
               { label: 'Save file for later', hint: '.json', icon: <IconSave />, onSelect: onSaveJson },
+              {
+                label: 'Import resume',
+                hint: '.pdf',
+                icon: <IconOpen />,
+                onSelect: () => pdfRef.current?.click(),
+                separated: true,
+              },
             ]}
           />
           <DrivePill drive={drive} doc={doc} />
@@ -225,6 +267,16 @@ export default function App() {
             hidden
             onChange={(e) => {
               void onImport(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+          <input
+            ref={pdfRef}
+            type="file"
+            accept="application/pdf,.pdf"
+            hidden
+            onChange={(e) => {
+              void onImportPdf(e.target.files?.[0]);
               e.target.value = '';
             }}
           />

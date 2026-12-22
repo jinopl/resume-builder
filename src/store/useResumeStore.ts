@@ -90,8 +90,8 @@ interface ResumeState {
   setActiveChapter: (id: string | null) => void;
   setDoc: (doc: 'resume' | 'cover') => void;
   update: (recipe: (draft: Resume) => void) => void;
-  /** Replace the whole resume, e.g. with a loaded file (counts as saved). */
-  replace: (resume: Resume) => void;
+  /** Replace the whole resume, e.g. with a loaded file (counts as saved unless `unsaved`). */
+  replace: (resume: Resume, unsaved?: boolean) => void;
   loadExample: (kind: ExampleKind) => void;
   dismissExample: () => void;
   markSaved: () => void;
@@ -122,7 +122,7 @@ export const useResumeStore = create<ResumeState>((set) => ({
   setActiveChapter: (activeChapter) => set({ activeChapter }),
   setDoc: (doc) => set((s) => (s.doc === doc ? {} : { doc, activeChapter: null })),
   update: (recipe) => set((s) => ({ resume: produce(s.resume, recipe), example: null, unsaved: true })),
-  replace: (resume) => set((s) => ({ resume, revision: s.revision + 1, example: null, unsaved: false })),
+  replace: (resume, unsaved = false) => set((s) => ({ resume, revision: s.revision + 1, example: null, unsaved })),
   loadExample: (kind) =>
     set((s) => ({ resume: sampleResume(kind), revision: s.revision + 1, example: kind, unsaved: false })),
   dismissExample: () => set({ example: null }),

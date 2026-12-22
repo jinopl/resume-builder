@@ -121,6 +121,8 @@ function makeStyles(v: Variant, t: Theme) {
       color: v.entry === 'stacked' ? t.accent : t.text,
     },
     date: { fontSize: z(9.5), color: t.muted, flexShrink: 0 },
+    /** Text beside a right-aligned date: takes the free width and wraps instead of running under the date. */
+    rowText: { flexGrow: 1, flexShrink: 1, flexBasis: 0, paddingRight: 8 },
     sub: { fontFamily: t.font.italic, color: t.muted, flexShrink: 1, paddingRight: 8 },
     meta: { color: t.muted, fontSize: z(9.5), marginTop: 1 },
     paragraph: { marginTop: 2 },
@@ -196,7 +198,7 @@ function EntryHeader({ ctx, title, org, detail, date }: { ctx: Ctx; title?: stri
   return (
     <>
       <View style={s.row}>
-        <Text style={s.entryTitle}>{join([title, org], ' — ')}</Text>
+        <Text style={[s.entryTitle, s.rowText]}>{join([title, org], ' — ')}</Text>
         {date ? <Text style={s.date}>{date}</Text> : null}
       </View>
       {detail ? <Text style={s.sub}>{detail}</Text> : null}
@@ -338,7 +340,7 @@ const renderers: Record<SectionKey, (r: Resume, ctx: Ctx) => ReactNode> = {
       <Section ctx={ctx} title={SECTION_TITLES.certificates}>
         {r.certificates.map((c, i) => (
           <View style={[ctx.s.row, ctx.s.line]} key={i} wrap={false}>
-            <Text style={{ flexShrink: 1, paddingRight: 8 }}>
+            <Text style={ctx.s.rowText}>
               <Text style={ctx.s.bold}>{c.name}</Text>
               {c.issuer ? ` — ${c.issuer}` : ''}
             </Text>
@@ -354,7 +356,7 @@ const renderers: Record<SectionKey, (r: Resume, ctx: Ctx) => ReactNode> = {
         {r.awards.map((a, i) => (
           <View style={ctx.s.line} key={i} wrap={false}>
             <View style={ctx.s.row}>
-              <Text style={{ flexShrink: 1, paddingRight: 8 }}>
+              <Text style={ctx.s.rowText}>
                 <Text style={ctx.s.bold}>{a.title}</Text>
                 {a.awarder ? ` — ${a.awarder}` : ''}
               </Text>
