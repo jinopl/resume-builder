@@ -495,6 +495,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .preview__status { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; }
 .preview__error { color: var(--danger); display: inline-flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .preview__stage { position: relative; max-width: 760px; margin: 0 auto; }
+.preview__full { margin-left: auto; height: 32px; padding: 0 10px; }
+/* Full-screen preview on wide screens (phones use the same tab via the bottom bar). */
+.app[data-tab='preview'] .layout { grid-template-columns: minmax(0, 1fr); }
+.app[data-tab='preview'] .rail,
+.app[data-tab='preview'] .pane--left { display: none; }
+.app[data-tab='preview'] .preview__stage { max-width: 1000px; }
 .preview__pages { display: flex; flex-direction: column; gap: 18px; }
 .preview__page { width: 100%; height: auto; background: var(--paper); border-radius: 2px; box-shadow: var(--shadow-page); }
 .preview__ghost {

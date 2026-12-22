@@ -4,6 +4,9 @@ import { renderPdfBlob } from '../lib/pdf';
 import { cleanResume } from '../lib/clean';
 import type { Resume } from '../schema/resume';
 import { renderPages } from './renderPages';
+import { IconCollapse, IconExpand } from '../ui/icons';
+import { PHONE_QUERY, useMedia } from '../lib/useMedia';
+import type { Tab } from '../store/useResumeStore';
 
 /** Pixel width pages are rasterised at (CSS scales them down to fit). */
 const RENDER_WIDTH = 1400;
@@ -12,8 +15,12 @@ const DEBOUNCE_MS = 350;
 /** Nothing the PDF would show yet (a fresh "New resume"). */
 function isBlank(resume: Resume, doc: 'resume' | 'cover') {
   const r = cleanResume(resume);
-  if (doc === 'cover') return !r.meta.coverLetter.body && !r.meta.coverLetter.company;
   const b = r.basics;
+  if (doc === 'cover') {
+    // Only when the page shows nothing of the user's (the header uses the resume's name).
+    const cl = r.meta.coverLetter;
+    return !b.name && !cl.body && !cl.company && !cl.role && !cl.recipientName && !cl.recipientTitle && !cl.address;
+  }
   return !b.name && !b.summary && !r.work.length && !r.education.length && !r.projects.length && !r.skills.length;
 }
 
@@ -25,6 +32,19 @@ export function Preview() {
   const resume = useResumeStore((s) => s.resume);
   const doc = useResumeStore((s) => s.doc);
   const setPageCount = useResumeStore((s) => s.setPageCount);
+  const tab = useResumeStore((s) => s.tab);
+  const setTab = useResumeStore((s) => s.setTab);
+  const phone = useMedia(PHONE_QUERY);
+  // Wide screens: "Full screen" reuses the phone's preview tab (hides the editor) and returns to the tab it came from.
+  const fullScreen = !phone && tab === 'preview';
+  const returnTab = useRef<Tab>('edit');
+  const toggleFullScreen = () => {
+    if (fullScreen) setTab(returnTab.current);
+    else {
+      returnTab.current = tab;
+      setTab('preview');
+    }
+  };
   const pagesRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<'rendering' | 'ready' | 'error'>('rendering');
   const [pages, setPages] = useState(0);
@@ -60,6 +80,15 @@ export function Preview() {
     };
   }, [resume, doc, setPageCount, attempt]);
 
+  useEffect(() => {
+    if (!fullScreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setTab(returnTab.current);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [fullScreen, setTab]);
+
   return (
     <div className="preview">
       <div className="preview__status" aria-live="polite">
@@ -73,6 +102,12 @@ export function Preview() {
               Try again
             </button>
           </span>
+        )}
+        {!phone && (
+          <button type="button" className="btn btn--ghost preview__full" onClick={toggleFullScreen} title={fullScreen ? 'Back to editing (Esc)' : undefined}>
+            {fullScreen ? <IconCollapse /> : <IconExpand />}
+            {fullScreen ? 'Back to editing' : 'Full screen'}
+          </button>
         )}
       </div>
       <div className="preview__stage">

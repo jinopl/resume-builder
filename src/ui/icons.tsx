@@ -49,6 +49,18 @@ export const IconDownload = (p: IconProps) => (
   </Icon>
 );
 
+export const IconExpand = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3.5h4.5V8M8 16.5H3.5V12M16.5 3.5 11.5 8.5M3.5 16.5l5-5" />
+  </Icon>
+);
+
+export const IconCollapse = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M16.5 8H12V3.5M3.5 12H8v4.5M12 8l4.5-4.5M8 12l-4.5 4.5" />
+  </Icon>
+);
+
 export const IconChevronDown = (p: IconProps) => (
   <Icon width="14" height="14" {...p}>
     <path d="m5 7.5 5 5 5-5" />
