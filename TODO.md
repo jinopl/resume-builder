@@ -27,6 +27,27 @@ Smaller points:
 - [ ] Light grey placeholder text ("Jane Doe", "Bengaluru") can look like real values. Make placeholders lighter, or prefix them with "e.g.".
 - [ ] Hindi, other Indian scripts and the ₹ sign don't render in the PDF. Already planned as Phase 3b below.
 
+## Security hardening (from a review on 2026-12-06)
+
+The review found no way for someone else to reach a user's Google Drive. These items protect the site and its accounts further.
+
+Already in place (keep it this way): `drive.file` scope only; the access token kept in memory only and revoked on Disconnect; no client secret in the code; no server or database; no raw-HTML rendering; size-limited and validated imports; only embedded JPEG/PNG photos shown; the fake Drive left out of production builds; `opsjp.in` verified on GitHub; `npm audit` clean.
+
+**Your accounts** (the realistic attack is a takeover of these; only you can do them):
+- [ ] Two-factor authentication on **GitHub**, **Cloudflare** and the **Google account** that owns the Cloud project, preferably with a passkey or authenticator app rather than SMS.
+- [ ] GitHub rulesets (Settings → Rules → Rulesets): protect `main` (no force-push or deletion) and tags matching `v*` (no update or deletion).
+- [ ] Keep access to the repo, the Cloudflare zone and the Google Cloud project to just you.
+
+**Code** (Claude can do these):
+- [ ] **Content security policy** via a `<meta http-equiv="Content-Security-Policy">` in `index.html` (GitHub Pages can't send headers). Roughly: `default-src 'self'`; `script-src 'self' https://accounts.google.com/gsi/client` plus a hash for the inline theme script; `connect-src 'self' https://www.googleapis.com https://accounts.google.com`; `frame-src https://accounts.google.com`; `img-src 'self' data: blob:`; `worker-src 'self' blob:`; `object-src 'none'`; `base-uri 'self'`. Test PDF rendering, the preview worker, fonts, photos and Drive sign-in on localhost and `/dev/` before releasing.
+- [ ] **Safe link types in PDFs.** `href()` in `src/templates/layout.tsx` (also used by `banner.tsx` and `profile.tsx`) passes any scheme through, so a `javascript:` link from a shared `resume.json` would end up in the PDF. Allow only `https:`, `http:` and `mailto:`, and treat anything else as plain text.
+- [ ] **Refuse to run inside a frame** (protects against clickjacking). `frame-ancestors` doesn't work in a `<meta>` CSP, so add a small check that hides the app when `window.top !== window.self`.
+
+**Settings** (only you can change):
+- [ ] **A separate OAuth client for local testing.** Create a Web client in a Google Cloud project kept in Testing mode, used only for `http://localhost:5173`, and remove `localhost:5173` from the live client. Then point local dev at it (`VITE_GOOGLE_CLIENT_ID` in `.env.development.local`, or a dev-only value in `src/lib/env.ts`).
+- [ ] Remember that `/dev/` shares the live site's address: its code can read the live site's browser storage and uses the same Google client. Only merge reviewed code into `dev`.
+- [ ] *Low priority:* pin the GitHub Actions in `.github/workflows/` to exact commit SHAs, with Dependabot to keep them updated.
+
 ## Phase 3a: Job description keyword matching (next feature, target `v1.6.0`)
 
 English only for now (no multi-language / Unicode work).
