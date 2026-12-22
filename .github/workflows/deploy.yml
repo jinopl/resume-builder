@@ -26,8 +26,15 @@ permissions:
   pages: write
   id-token: write
 
+# Runs that will skip (same condition as the build job's `if`) get their own
+# group, so they can't cancel a real deploy (e.g. pushing main after a tag).
 concurrency:
-  group: pages
+  group: >-
+    ${{ (github.event_name == 'workflow_dispatch' ||
+         (github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_branch != 'main'))
+        && 'pages' || format('skip-{0}', github.run_id) }}
   cancel-in-progress: true
 
 jobs:
